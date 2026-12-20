@@ -24,7 +24,7 @@ void loop()
     int inputValue = Serial.parseInt();
 
     while (Serial.available() > 0) 
-{
+    {
       Serial.read();
     }
 
