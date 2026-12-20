@@ -1,68 +1,66 @@
-# Prerequisites
-*.d
+int redLED = 5;
+int greenLED = 4;
+int buzzer = 8;
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+int threshold = 512;
 
-# Precompiled Headers
-*.gch
-*.pch
+void setup() {
+  pinMode(redLED, OUTPUT);
+  pinMode(greenLED, OUTPUT);
+  pinMode(buzzer, OUTPUT);
 
-# Linker files
-*.ilk
+  Serial.begin(9600);
 
-# Debugger Files
-*.pdb
+  Serial.println("SAFAIGUARD SYSTEM");
+  Serial.println("Enter a value between 0 and 1023:");
+}
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
+void loop() 
+{
 
-# Fortran module files
-*.mod
-*.smod
+  if (Serial.available() > 0)
+ {
 
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
+    int inputValue = Serial.parseInt();
 
-# Executables
-*.exe
-*.out
-*.app
+    while (Serial.available() > 0) 
+{
+      Serial.read();
+    }
 
-# Build directories
-[Bb]uild/
-[Bb]uild-*/
-cmake-build-*/
+    if (inputValue < 0 || inputValue > 1023) {
+      Serial.println("Invalid input! Enter 0 to 1023.");
+      return;
+    }
 
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
+    Serial.print("Entered value: ");
+    Serial.println(inputValue);
 
-# Temporary files
-*.tmp
-*.log
-*.bak
-*.swp
+    if (inputValue > threshold) 
+{
 
-# vcpkg
-vcpkg_installed/
+      digitalWrite(redLED, HIGH);
+      digitalWrite(greenLED, LOW);
 
-# debug information files
-*.dwo
+      tone(buzzer, 2000);
 
-# test output & cache
-Testing/
-.cache/
+      Serial.println("DANGER! Threshold exceeded.");
+      Serial.println("RED LED ON - BUZZER ON");
+
+    }
+    else 
+{
+
+      digitalWrite(redLED, LOW);
+      digitalWrite(greenLED, HIGH);
+
+      noTone(buzzer);
+
+      Serial.println("NORMAL! Below threshold.");
+      Serial.println("GREEN LED ON - BUZZER OFF");
+    }
+
+    Serial.println("-------------------------");
+    Serial.println("Enter the next value:");
+  }
+}
